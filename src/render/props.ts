@@ -141,7 +141,7 @@ function cabin(snowy: boolean) {
   parts.push(paint(new THREE.BoxGeometry(0.9, 2, 0.08).translate(0, 0.8, 2.53), 0x3a2417), paint(new THREE.BoxGeometry(0.8, 2.2, 0.8).translate(1.8, 5, -0.8), 0x6a6460));
   return merge(...parts);
 }
-const lamp = (color: number) => merge(paint(new THREE.CylinderGeometry(0.08, 0.13, 7.4, 7).translate(0, 3.6, 0), 0x2a3140), paint(new THREE.BoxGeometry(2.2, 0.1, 0.1).translate(-0.9, 7.2, 0), 0x2a3140), paint(new THREE.BoxGeometry(1.1, 0.12, 0.5).translate(-1.6, 7.1, 0), color, 7));
+const lamp = (color: number) => merge(paint(new THREE.CylinderGeometry(0.08, 0.13, 7.4, 7).translate(0, 3.6, 0), 0x2a3140), paint(new THREE.BoxGeometry(2.2, 0.1, 0.1).translate(-0.9, 7.2, 0), 0x2a3140), paint(new THREE.BoxGeometry(1.1, 0.12, 0.5).translate(-1.6, 7.1, 0), color, 3.2));
 const marker = (snowy: boolean) => (snowy
   ? merge(paint(new THREE.CylinderGeometry(0.045, 0.045, 1.9, 6).translate(0, 0.95, 0), 0xff4a1c), paint(new THREE.CylinderGeometry(0.05, 0.05, 0.28, 6).translate(0, 1.75, 0), 0x18222e))
   : merge(paint(new THREE.BoxGeometry(0.16, 1, 0.1).translate(0, 0.5, 0), 0xf5f2ea), paint(new THREE.BoxGeometry(0.17, 0.16, 0.12).translate(0, 0.82, 0), 0xff4a1c, 0.6)));

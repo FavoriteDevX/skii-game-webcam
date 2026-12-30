@@ -85,12 +85,12 @@ export class UI {
   // ---------------------------------------------------------------- screens
 
   title(error = '') {
-    this.set('title', `<div class="panel hero"><h1>Full<br>Lean</h1><p class="lead">Snowboard down a mountain with your whole body. Your webcam is the controller.</p>
+    this.set('title', `<div class="panel hero"><h1>Full<br> Lean</h1><p class="lead">Snowboard down a mountain with your whole body. Your webcam is the controller.</p>
       ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
       <div class="row"><button class="btn primary" data-do="camera">${error ? 'Try the camera again' : 'Turn on the camera'}</button><button class="btn quiet" data-do="keyboard">Use the keyboard</button></div>
       <p class="fine">Tracking runs inside this browser. No picture is recorded or sent anywhere.</p></div>`);
   }
-  loading(text: string) { this.set('loading', `<div class="panel hero"><h1>Full<br>Lean</h1><p class="lead" role="status">${esc(text)}</p><div class="bar"><i></i></div></div>`); }
+  loading(text: string) { this.set('loading', `<div class="panel hero"><h1>Full<br> Lean</h1><p class="lead" role="status">${esc(text)}</p><div class="bar"><i></i></div></div>`); }
 
   calibrate() {
     this.set('calibrate', `<div class="calib"><div class="feed"><canvas width="960" height="720"></canvas><svg class="guide" viewBox="0 0 96 72" aria-hidden="true"><path d="M48 9c4 0 6 3 6 7s-2 7-6 7-6-3-6-7 2-7 6-7zM35 34c0-6 5-9 13-9s13 3 13 9l-2 14-3 1-2 19H42l-2-19-3-1z"/></svg></div>
@@ -111,7 +111,7 @@ export class UI {
   }
   home(body: boolean) {
     const n = LEVELS.filter((l) => l.id !== 'endless' && unlocked(l.id) && !save.best[bestKey(l.id)])[0] ?? LEVELS[7], l = forSeason(n, save.season);
-    this.set('home', `<div class="panel hero"><h1>Full<br>Lean</h1>${this.seasonSwitch()}
+    this.set('home', `<div class="panel hero"><h1>Full<br> Lean</h1>${this.seasonSwitch()}
       <div class="stack"><button class="btn primary big" data-do="play:${l.id}"><b>Ride</b><span>${esc(l.name)}</span></button>
       <div class="row"><button class="btn" data-do="levels">All runs</button><button class="btn" data-do="garage">Garage</button><button class="btn" data-do="settings">Settings</button></div></div>
       <p class="fine">${body ? 'Raise a hand to point. Hold it over a button to press it.' : 'Arrow keys to ride, Space to hop, Q and E for grabs, Up for a backflip.'}</p></div>

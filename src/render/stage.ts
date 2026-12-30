@@ -191,7 +191,7 @@ export class Stage {
       }
       // Checkered line
       const n = 20, cells: THREE.BufferGeometry[] = [];
-      for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const u = -w + 1.2 + ((i + 0.5) / n) * (2 * w - 2.4), q = at(d + j * 1.1, u, 0.06); cells.push(paint(new THREE.BoxGeometry((2 * w - 2.4) / n, 0.02, 1.1).translate(q.x, q.y, q.z), (i + j) % 2 ? 0x11161d : 0xffffff)); }
+      for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const u = -w + 1.2 + ((i + 0.5) / n) * (2 * w - 2.4), q = at(d + j * 1.1, u, 0.06); cells.push(paint(new THREE.BoxGeometry((2 * w - 2.4) / n, 0.02, 1.14).rotateX(-Math.atan(this.level.grade)).translate(q.x, q.y, q.z), (i + j) % 2 ? 0x11161d : 0xffffff)); }
       mesh(merge(...cells), this.pieceMat, false);
     };
     if (c.i === 0) arch(9, this.level.name.toUpperCase());
