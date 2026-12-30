@@ -2,6 +2,10 @@
 
 A snowboard game you play with your whole body. The webcam tracks you, and the rider on screen copies you in real time. Switch to summer and the mountain becomes a road, the snowboard a skateboard, and the rider a big shirtless man whose belly and chest wobble with every bump.
 
+![Snowboarding down Pine Valley between snowy firs](docs/screenshots/pine-valley.jpg)
+
+![Skateboarding down Jacaranda Valley in summer](docs/screenshots/jacaranda-valley.jpg)
+
 ## Play
 
 ```bash
@@ -26,6 +30,16 @@ Sitting down works too: if your hips are out of the picture, the game steers fro
 ## What is in it
 
 Eight runs (training, freeride, slalom, slopestyle, a three-rival race, an avalanche, a champion duel and an endless mode), each in winter and summer. Three goals per run, combos and tricks, rails, power-ups, ghosts of your best run, six boards, five outfits and twelve achievements. Progress is kept in the browser.
+
+## Screenshots
+
+| Winter | Summer and night |
+| --- | --- |
+| ![Slalom gates at golden hour](docs/screenshots/sunset-slalom.jpg) Sunset Slalom | ![Racing a rival through a red rock canyon](docs/screenshots/canyon-cross.jpg) Canyon Cross |
+| ![Landing a jump between blue ice walls](docs/screenshots/glacier-cross.jpg) Glacier Cross | ![Grinding a rail under floodlights](docs/screenshots/neon-park.jpg) Neon Park |
+| ![Main menu with the snowboarder](docs/screenshots/menu.jpg) Menu | ![Garage with the summer skater](docs/screenshots/garage.jpg) Garage |
+
+All pictures are captured from the running game.
 
 ## Build and host
 
