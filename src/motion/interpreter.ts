@@ -34,7 +34,8 @@ export class Interpreter {
   private fCx = new OneEuro(1.2, 1.4);
   private fCy = new OneEuro(1.2, 1.4);
   private fArms = Array.from({ length: 12 }, () => new OneEuro(2.4, 0.8));
-  private hist: { t: number; y: number }[] = [];
+  private hist: { t: number; y: number; roll: number }[] = [];
+  private tilt = 0;
   private samples: Sample[] = [];
   private lastT = 0;
   private lastJump = -9;
@@ -133,6 +134,7 @@ export class Interpreter {
       roll = s.shoulderRoll;
       raw = roll / 0.5 + clamp(shift, -1, 1) * 1.1 + (s.headRoll - (b.hips ? 0 : b.angle)) * 0.5;
     }
+    this.tilt = clamp(roll, -0.8, 0.8);
     raw *= this.sensitivity;
     const mag = Math.abs(raw);
     const curved = Math.sign(raw) * clamp((mag - 0.1) / 0.9) ** 1.15;
@@ -143,12 +145,14 @@ export class Interpreter {
     st.crouch = clamp(this.fCrouch.next(smooth(0.13, this.seated ? 0.42 : 0.52, drop), dt));
 
     // Jump: shoulders moving up fast AND clearly above standing height.
-    this.hist.push({ t, y: s.sy });
+    this.hist.push({ t, y: s.sy, roll });
     while (this.hist.length > 2 && t - this.hist[0].t > 0.14) this.hist.shift();
     const h0 = this.hist[0];
     const vy = t > h0.t ? (s.sy - h0.y) / (t - h0.t) / b.scale : 0;
     if (st.crouch > 0.55) this.lastDeep = t;
-    const hop = -drop > 0.09 && vy > 0.75;
+    // Swinging from one lean to the other also lifts the shoulders; that is not a hop.
+    const swing = Math.abs(roll - h0.roll) > 0.22;
+    const hop = !swing && -drop > 0.09 && vy > 0.75;
     const pop = (this.seated || this.softJump) && t - this.lastDeep < 0.45 && st.crouch < 0.3 && vy > 0.9;
     if ((hop || pop) && t - this.lastJump > 0.65) { st.jump = true; this.lastJump = t; this.lastDeep = -9; }
 
@@ -163,7 +167,9 @@ export class Interpreter {
   private hands(lm: Landmark[], s: Sample, dt: number) {
     const st = this.state, ax = this.aspect;
     const scale = this.base?.scale ?? (s.hips ? s.torso : s.sw * 1.35);
-    const up = (w: number, was: boolean) => vis(lm[w]) > 0.4 && -lm[w].y - s.ny > scale * (was ? 0.02 : 0.14);
+    // Height is measured along the leaning torso, so carving with open arms is not a raised hand.
+    const sin = Math.sin(this.tilt), cos = Math.cos(this.tilt), along = (x: number, y: number) => (x - s.sx) * sin + (y - s.sy) * cos, head = along(s.nx, s.ny);
+    const up = (w: number, was: boolean) => vis(lm[w]) > 0.4 && along(-lm[w].x * ax, -lm[w].y) - head > scale * (was ? 0.02 : 0.14);
     st.leftUp = up(LW, st.leftUp);
     st.rightUp = up(RW, st.rightUp);
     const out = (w: number, sh: number) =>
@@ -171,7 +177,8 @@ export class Interpreter {
     st.spread = out(LW, LS) && out(RW, RS);
 
     // Menu pointer: the raised hand moves inside a comfortable box beside the shoulder.
-    const reach = (w: number, e: number) => (vis(lm[w]) > 0.5 && -lm[w].y > s.sy - scale * 0.45 && lm[w].y < lm[e].y + scale * 0.1 ? -lm[w].y : -Infinity);
+    const far = (w: number) => Math.abs(-lm[w].x * ax - s.sx) > scale * 1.3; // an arm held straight out is a pose, not a pointer
+    const reach = (w: number, e: number) => (!st.spread && !far(w) && vis(lm[w]) > 0.5 && -lm[w].y > s.sy - scale * 0.45 && lm[w].y < lm[e].y + scale * 0.1 ? -lm[w].y : -Infinity);
     const l = reach(LW, LE), r = reach(RW, RE);
     if (l === -Infinity && r === -Infinity) { this.cursor = null; this.cursorHand = null; this.fCx.reset(); this.fCy.reset(); return; }
     const want = r >= l ? 'R' : 'L';

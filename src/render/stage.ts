@@ -11,12 +11,12 @@ import type { Board, Level, Outfit } from '../game/levels';
 import type { Ghost } from '../game/save';
 import { CHUNK, type Chunk, type Gate, type Power, type Track } from '../game/track';
 import { poseArms } from '../motion/keyboard';
-import { restArms, type MotionState } from '../motion/types';
+import { restArms, type MotionState, type V3 } from '../motion/types';
 import { Particles, Trail, Weather } from './fx';
 import { Ground, worldPos } from './ground';
 import { merge, paint, propMaterial, Props, type PropKind } from './props';
 import { idlePose, Rider, type RiderPose } from './rider';
-import { Sky } from './sky';
+import { hazeColor, Sky, sunDir } from './sky';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export type CamMode = 'menu' | 'chase' | 'finish' | 'garage';
@@ -89,14 +89,15 @@ export class Stage {
     this.track = track; this.level = level;
     const t = level.theme, summer = level.season === 'summer', canyon = level.wall > 1.5;
     this.accent.set(t.accent);
-    (this.scene.fog as THREE.FogExp2).color.set(t.fog); (this.scene.fog as THREE.FogExp2).density = t.fogDensity;
+    (this.scene.fog as THREE.FogExp2).color.copy(hazeColor(t)); (this.scene.fog as THREE.FogExp2).density = t.fogDensity;
     this.renderer.toneMappingExposure = t.exposure;
-    this.sun.color.set(t.sunColor); this.sun.intensity = t.sunPower * (summer ? 1.05 : 1.12);
-    this.hemi.color.set(t.ambient); this.hemi.groundColor.set(summer ? 0x6d6a4c : t.shade); this.hemi.intensity = t.night ? 1.25 : summer ? 1.35 : 1.5;
-    this.rim.color.set(t.glow); this.rim.intensity = t.night ? 1.4 : 0.7;
-    this.bloom.strength = t.night ? 0.6 : 0.26; this.bloom.threshold = t.night ? 0.95 : 1.25; this.bloom.radius = 0.6;
+    this.sun.color.set(t.sunColor); this.sun.intensity = t.sunPower * (summer ? 1.05 : t.night ? 1.12 : 0.92);
+    this.hemi.color.set(t.ambient); if (t.night) this.hemi.color.lerp(new THREE.Color(0x8794b4), 0.5); this.hemi.groundColor.set(summer ? 0x6d6a4c : t.shade); this.hemi.intensity = t.night ? 0.75 : 0.22;
+    this.rim.color.set(t.glow); this.rim.intensity = t.night ? 0.7 : 0.3; this.sunDir.copy(sunDir(t));
+    this.bloom.strength = t.night ? 0.5 : 0.14; this.bloom.threshold = t.night ? 1 : 2.6; this.bloom.radius = 0.6;
     this.spray.set(summer ? (canyon ? 0xd9a878 : 0xb9ae9c) : 0xffffff); if (t.night) this.spray.multiplyScalar(summer ? 0.4 : 0.55);
     this.sky = new Sky(t, level.season ?? 'winter', canyon);
+    this.env?.dispose(); this.env = this.sky.light(this.renderer); this.scene.environment = this.env.texture; this.scene.environmentIntensity = t.night ? 0.75 : summer ? 0.8 : 0.55;
     this.ground = new Ground(track, level);
     this.props = new Props(level.season ?? 'winter', canyon, t.accent);
     const lampA = new THREE.Color(t.accent), lampB = new THREE.Color(summer ? 0xff4fb0 : 0xffd9a0);
@@ -215,7 +216,7 @@ export class Stage {
     const put = (k: PropKind, d: number, u: number, scale: number, rot: number, dy = 0, tilt = 0) => {
       worldPos(t, d, u, t.terrain(d, u) + dy, p); q.setFromEuler(new THREE.Euler(tilt, rot, 0)); m.compose(p, q, s.setScalar(scale)); P.put(k, m);
     };
-    const segs: number[] = [];
+    const segs: number[] = [], wall = (d: number, u: number) => Math.abs(t.terrain(d, u + 1) - t.terrain(d, u - 1)) / 2;
     for (let i = a; i <= b; i++) {
       const c = t.chunks[i]; if (!c) continue;
       const R = mulberry(L.seed * 977 + i * 131 + t.seed), d0 = i * CHUNK;
@@ -228,15 +229,15 @@ export class Stage {
       const n = Math.round(46 * L.trees);
       for (let k = 0; k < n; k++) {
         const side = R() < 0.5 ? -1 : 1, d = d0 + R() * CHUNK, far = R() ** 1.7, u = side * (t.halfWidth(d) + 6.5 + far * 88), kind = R(), sc = 0.75 + R() * 0.75 + far * 0.2, rot = R() * 6.3;
-        if (canyon && Math.abs(t.slope(d, u)) > 1.5) continue;
+        if (canyon && wall(d, u) > 1.1) continue;
         put(summer ? (kind < 0.35 ? 'pine0' : kind < 0.75 ? 'pine1' : 'scrub') : kind < 0.4 ? 'pine0' : kind < 0.75 ? 'pine1' : 'scrub', d, u, sc * (summer && kind >= 0.75 && !canyon ? 0.8 : 1), rot, -0.25);
       }
-      for (let k = 0; k < (canyon ? 9 : 4); k++) { const d = d0 + R() * CHUNK, u = (R() < 0.5 ? -1 : 1) * (t.halfWidth(d) + 5 + R() * 24); put(R() < 0.5 ? 'rock0' : 'rock1', d, u, 0.5 + R() * 1.6, R() * 6, -0.35); }
+      for (let k = 0; k < (canyon ? 9 : 4); k++) { const d = d0 + R() * CHUNK, u = (R() < 0.5 ? -1 : 1) * (t.halfWidth(d) + 5 + R() * 24), k1 = R() < 0.5 ? 'rock0' as const : 'rock1' as const, sc = 0.5 + R() * 1.6, rot = R() * 6; if (wall(d, u) < 1.1) put(k1, d, u, sc, rot, -0.35); }
       if (summer) for (let k = 0; k < (canyon ? 16 : 78); k++) { const d = d0 + R() * CHUNK, u = (R() < 0.5 ? -1 : 1) * (t.halfWidth(d) + 1.2 + R() ** 1.6 * 16); put(R() < 0.5 ? 'tuft0' : 'tuft1', d, u, 0.7 + R() * 0.8, R() * 6, -0.03); }
       for (let k = 0; k < 3; k++) { const d = d0 + k * 20 + 10; for (const sg of [-1, 1]) put('marker', d, sg * (t.halfWidth(d) + 1.2), 1, 0, -0.1); }
       if (R() < 0.2 && !canyon && i > 0) { const sg = R() < 0.5 ? -1 : 1, d = d0 + 30; put('cabin', d, sg * (t.halfWidth(d) + 17), 1.1, sg * 1.2 + R() * 0.4, -0.3); }
       if (L.lamps) for (let k = Math.ceil(d0 / 36); k * 36 < d0 + CHUNK; k++) put(k % 2 ? 'lampA' : 'lampB', k * 36, (k % 2 ? 1 : -1) * (t.halfWidth(k * 36) + 1.6), 1, k % 2 ? 0 : Math.PI, -0.2);
-      const crowd = (dd: number) => { if (dd >= d0 && dd < d0 + CHUNK) for (let k = 0; k < 46; k++) { const d = dd - 16 + R() * 26, sg = k % 2 ? 1 : -1; if (d > 0) put((['fan0', 'fan1', 'fan2'] as const)[k % 3], d, sg * (t.halfWidth(d) + 2.4 + R() * 4), 0.92 + R() * 0.2, sg * 1.3 + (R() - 0.5)); } };
+      const crowd = (dd: number) => { if (dd >= d0 && dd < d0 + CHUNK) for (let k = 0; k < 46; k++) { const d = dd - 16 + R() * 26, sg = k % 2 ? 1 : -1; if (d > 0) put('fans', d, sg * (t.halfWidth(d) + 2.4 + R() * 4), 0.92 + R() * 0.2, sg * 1.3 + (R() - 0.5)); } };
       crowd(18); if (Number.isFinite(L.length)) crowd(L.length);
       if (this.lift && i % 2 === 0) { put('tower', d0 + 4, this.liftU, 1, 0, -0.3); }
     }
@@ -327,7 +328,7 @@ export class Stage {
     const w = this.player, t = this.track, d = 24, p = w.pose;
     worldPos(t, d, 0, t.terrain(d, 0), p.pos);
     p.normal.set(0, 1, t.slope(d, 0)).normalize();
-    p.yaw = 0; p.mode = 'ride'; p.lean = damp(p.lean, m.steer * 0.35, 8, dt); p.roll = m.roll; p.crouch = m.crouch; p.arms = m.arms; p.speed = 0; p.d = d; p.spin = 0; p.flip = 0;
+    p.yaw = 0; p.mode = 'ride'; p.lean = damp(p.lean, -m.steer * 0.35, 8, dt); p.roll = -m.roll; p.crouch = m.crouch; const f = (v: V3): V3 => [-v[0], v[1], v[2]]; p.arms = { lu: f(m.arms.ru), ll: f(m.arms.rl), ru: f(m.arms.lu), rl: f(m.arms.ll) }; p.speed = 0; p.d = d; p.spin = 0; p.flip = 0;
     this.hop = m.jump && this.hop <= 0 ? 0.6 : Math.max(0, this.hop - dt);
     p.pos.y += Math.sin((this.hop / 0.6) * Math.PI) * 0.7;
     w.rider.root.visible = true;
@@ -336,7 +337,7 @@ export class Stage {
     this.common(d, dt, null);
     this.draw(dt);
   }
-  private hop = 0;
+  private hop = 0; private env: THREE.WebGLRenderTarget | null = null; private sunDir = V(0, 1, 0);
 
   render(g: Game, m: MotionState, dtReal: number, paused: boolean) {
     const dt = paused ? 0 : dtReal * g.timeScale, b = g.body;
@@ -382,10 +383,10 @@ export class Stage {
     P.end('coin', 'chair'); P.update(this.time);
     this.padMat.uniforms.time.value = this.time; (this.shieldMesh.material as THREE.ShaderMaterial).uniforms.time.value = this.time;
     this.moveCamera(g, dt);
-    const sun = this.level.theme.sun, at = this.player.pose.pos;
+    const at = this.player.pose.pos;
     // Snap the shadow frustum to texels so edges do not crawl
     const sn = 0.05; this.sun.target.position.set(Math.round(at.x / sn) * sn, at.y, Math.round((at.z - 14) / sn) * sn);
-    this.sun.position.copy(this.sun.target.position).add(V(...sun).normalize().multiplyScalar(120));
+    this.sun.position.copy(this.sun.target.position).add(this.sunDir.clone().multiplyScalar(120));
     this.rim.position.copy(at).add(V(2, 3.5, 7)); this.rim.target.position.copy(at);
     const scale = this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
     this.sparks.update(dt, scale); this.weather.update(this.camera.position, dt, this.time, scale);
@@ -399,8 +400,8 @@ export class Stage {
     const wide = clamp((this.camera.aspect - 1) * 1.2);
     if (this.cam === 'menu' || this.cam === 'garage') {
       this.orbit += dt * 0.16;
-      const a = this.cam === 'garage' ? -0.75 + Math.sin(this.orbit) * 0.5 : 0.35 + Math.sin(this.orbit) * 0.16, r = this.cam === 'garage' ? 3.1 : 4.3;
-      pos.set(p.x + Math.sin(a) * r, p.y + 1.45, p.z + Math.cos(a) * r);
+      const a = this.cam === 'garage' ? Math.PI - 0.5 + Math.sin(this.orbit) * 0.5 : Math.PI - 0.3 + Math.sin(this.orbit) * 0.16, r = this.cam === 'garage' ? 3.2 : 3.9;
+      pos.set(p.x + Math.sin(a) * r, p.y + 1.15 + Math.cos(a) * r * this.level.grade * -0.55, p.z + Math.cos(a) * r);
       // Keep the rider in the free part of the screen, beside the menu panel
       const right = V(Math.cos(a), 0, -Math.sin(a));
       look.copy(p).add(V(0, 0.98, 0)).addScaledVector(right, -1.15 * wide);

@@ -11,7 +11,7 @@ export interface Theme {
   zenith: number; horizon: number; ground: number; glow: number;
   ambient: number; fog: number; fogDensity: number; snow: number; shade: number;
   night: number; aurora: number; clouds: number; snowfall: number; wind: number; exposure: number;
-  accent: number; bpm: number; key: number; mood: 'bright' | 'warm' | 'neon' | 'cold' | 'tense' | 'epic';
+  accent: number; sky?: string; skyTint?: number; bpm: number; key: number; mood: 'bright' | 'warm' | 'neon' | 'cold' | 'tense' | 'epic';
 }
 
 export interface Level {
@@ -35,7 +35,7 @@ export const LEVELS: Level[] = [
     sections: { coins: 1 },
     script: [['open', 90], ['coins', 150], ['coins', 90], ['open', 80], ['logs', 70], ['logs', 80], ['coins', 60], ['kicker', 130], ['kicker', 130], ['kicker', 130], ['rails', 120]],
     goals: [{ kind: 'finish', value: 1, text: 'Reach the lodge' }, { kind: 'coins', value: 25, text: 'Collect 25 coins' }, { kind: 'trick', value: 1, text: 'Land any trick' }],
-    theme: { ...day, zenith: 0x2a74c8, horizon: 0xd3e9f5 },
+    theme: { ...day, sky: 'partly', zenith: 0x2a74c8, horizon: 0xd3e9f5 },
   },
   {
     id: 'pine', name: 'Pine Valley', tag: 'Freeride', mode: 'freeride', seed: 207, difficulty: 1,
@@ -43,7 +43,7 @@ export const LEVELS: Level[] = [
     length: 1900, grade: 0.27, speed: 23, width: 13, curve: 26, wall: 0.6, trees: 1.3,
     sections: { coins: 3, trees: 3, logs: 2, kicker: 2.5, snowmen: 1.4, power: 1, pads: 1 },
     goals: [{ kind: 'finish', value: 1, text: 'Reach the finish' }, { kind: 'score', value: 6000, text: 'Score 6,000' }, { kind: 'crashes', value: 1, text: 'Crash no more than once' }],
-    theme: day,
+    theme: { ...day, sky: 'clear' },
   },
   {
     id: 'sunset', name: 'Sunset Slalom', tag: 'Slalom', mode: 'slalom', seed: 31, difficulty: 2,
@@ -52,7 +52,7 @@ export const LEVELS: Level[] = [
     sections: { gates: 7, kicker: 1.4, coins: 0.7, pads: 1.2, power: 0.5 },
     goals: [{ kind: 'finish', value: 1, text: 'Reach the finish' }, { kind: 'gates', value: 0.85, text: 'Clear 85% of the gates' }, { kind: 'time', value: 78, text: 'Finish under 1:18' }],
     theme: {
-      ...day, sun: [-0.42, 0.17, -0.88], sunColor: 0xffa35c, sunPower: 4.2, zenith: 0x37407f, horizon: 0xff9d62, ground: 0xd98a86, glow: 0xffb066,
+      ...day, sky: 'golden', sun: [-0.42, 0.17, -0.88], sunColor: 0xffa35c, sunPower: 4.2, zenith: 0x37407f, horizon: 0xff9d62, ground: 0xd98a86, glow: 0xffb066,
       ambient: 0x8f86c9, fog: 0xe59a7c, fogDensity: 0.0019, shade: 0x6a63b4, clouds: 0.75, exposure: 0.84, accent: 0xffd23e, bpm: 112, key: 3, mood: 'warm', snowfall: 0.05,
     },
   },
@@ -74,7 +74,7 @@ export const LEVELS: Level[] = [
     sections: { ice: 3, rocks: 2.6, kicker: 2.2, pads: 2.4, coins: 1.4, power: 1.3, logs: 0.8 },
     goals: [{ kind: 'finish', value: 1, text: 'Reach the finish' }, { kind: 'place', value: 2, text: 'Finish on the podium: top 2' }, { kind: 'place', value: 1, text: 'Win the race' }],
     theme: {
-      ...day, sun: [0.35, 0.42, -0.8], sunColor: 0xe6f4ff, sunPower: 3.3, zenith: 0x0f4b86, horizon: 0x9fd8e8, ground: 0xbfe3ee, glow: 0xdff8ff,
+      ...day, sky: 'mountain', sun: [0.35, 0.42, -0.8], sunColor: 0xe6f4ff, sunPower: 3.3, zenith: 0x0f4b86, horizon: 0x9fd8e8, ground: 0xbfe3ee, glow: 0xdff8ff,
       ambient: 0x7fc4e6, fog: 0x9fd0e0, fogDensity: 0.0021, snow: 0xf2fbff, shade: 0x3f93c9, clouds: 0.3, exposure: 0.84, accent: 0x00c2e0, bpm: 128, key: 7, mood: 'cold',
     },
   },
@@ -85,7 +85,7 @@ export const LEVELS: Level[] = [
     sections: { trees: 2.6, rocks: 2.6, logs: 2.4, pads: 2.4, kicker: 1.4, coins: 1, power: 1.4 },
     goals: [{ kind: 'finish', value: 1, text: 'Outrun the avalanche' }, { kind: 'crashes', value: 1, text: 'Crash no more than once' }, { kind: 'coins', value: 70, text: 'Collect 70 coins on the run' }],
     theme: {
-      ...day, sun: [-0.3, 0.5, -0.7], sunColor: 0xdfe6ee, sunPower: 1.5, zenith: 0x5f7488, horizon: 0xb4c2cd, ground: 0xaebdc9, glow: 0xd5dee6,
+      ...day, sky: 'overcast', skyTint: 0xdfe9f5, sun: [-0.3, 0.5, -0.7], sunColor: 0xdfe6ee, sunPower: 1.5, zenith: 0x5f7488, horizon: 0xb4c2cd, ground: 0xaebdc9, glow: 0xd5dee6,
       ambient: 0x9db2c6, fog: 0xaebcc8, fogDensity: 0.0062, snow: 0xf4f7fa, shade: 0x7e97b4, clouds: 1, snowfall: 1, wind: 2.4, exposure: 0.92, accent: 0xff3b30, bpm: 138, key: 2, mood: 'tense',
     },
   },
@@ -107,7 +107,7 @@ export const LEVELS: Level[] = [
     sections: { trees: 2.4, rocks: 2, logs: 2, kicker: 2, bigkicker: 1, rails: 1.4, coins: 2, pads: 1.2, power: 1.4, ice: 1, snowmen: 0.8 },
     goals: [{ kind: 'score', value: 15000, text: 'Score 15,000' }, { kind: 'score', value: 50000, text: 'Score 50,000' }, { kind: 'score', value: 120000, text: 'Score 120,000' }],
     theme: {
-      ...day, sun: [0.55, 0.3, -0.78], sunColor: 0xffd0b8, sunPower: 3.3, zenith: 0x3b5fae, horizon: 0xf6bccb, ground: 0xd8bfdc, glow: 0xffd3c2,
+      ...day, sky: 'dusk', sun: [0.55, 0.3, -0.78], sunColor: 0xffd0b8, sunPower: 3.3, zenith: 0x3b5fae, horizon: 0xf6bccb, ground: 0xd8bfdc, glow: 0xffd3c2,
       ambient: 0x9aa6e0, fog: 0xdcb9d3, fogDensity: 0.002, shade: 0x7a86cf, clouds: 0.6, exposure: 0.85, accent: 0xff2f6d, bpm: 118, key: 10, mood: 'warm',
     },
   },
@@ -116,12 +116,12 @@ export const levelById = (id: string) => LEVELS.find((l) => l.id === id)!;
 
 /** Summer: the same mountain with the snow gone, a road down the middle and a skateboard underfoot. */
 const SUMMER: Record<string, { name: string; tag?: string; blurb: string; goal0?: string; theme: Partial<Theme> }> = {
-  bunny: { name: 'Lemonade Lane', blurb: 'Learn to skate with your body: lean, tuck, hop and spin.', goal0: 'Reach the bottom of the lane', theme: { shade: 0x4c7fc4 } },
-  pine: { name: 'Palm Valley', blurb: 'Fresh asphalt, sea breeze and palm trees in the way.', theme: { zenith: 0x1673c9, horizon: 0xc4ecf0, fog: 0xc2e6ea } },
+  bunny: { name: 'Lemonade Lane', blurb: 'Learn to skate with your body: lean, tuck, hop and spin.', goal0: 'Reach the bottom of the lane', theme: { shade: 0x4c7fc4, sky: 'partly' } },
+  pine: { name: 'Jacaranda Valley', blurb: 'Fresh asphalt, warm breeze and very solid trees in the way.', theme: { sky: 'partly', zenith: 0x1673c9, horizon: 0xc4ecf0, fog: 0xc2e6ea } },
   sunset: { name: 'Sunset Boulevard', blurb: 'Golden hour, tight gates. Every miss adds two seconds.', theme: {} },
   neon: { name: 'Neon Plaza', blurb: 'Night session under the floodlights. Kickers, rails, no excuses.', theme: {} },
-  glacier: { name: 'Canyon Cross', blurb: 'Three rivals, wet patches, red rock walls. First to the bottom.', theme: { sunColor: 0xffe2b8, zenith: 0x2a6fb5, horizon: 0xf1d3a8, fog: 0xe6c39b, glow: 0xffe3b0, ambient: 0xc7a98f, shade: 0x8a5a4a, accent: 0xffb300 } },
-  whiteout: { name: 'Dust Storm', blurb: 'The hillside is coming down. Stay ahead of the landslide.', goal0: 'Outrun the landslide', theme: { sunColor: 0xffd9a0, zenith: 0x8c6a45, horizon: 0xcfa676, fog: 0xc39b6c, fogDensity: 0.0052, glow: 0xe7c08c, ambient: 0xb99a77, shade: 0x8a6238 } },
+  glacier: { name: 'Canyon Cross', blurb: 'Three rivals, wet patches, red rock walls. First to the bottom.', theme: { sky: 'veld', sunColor: 0xffe2b8, zenith: 0x2a6fb5, horizon: 0xf1d3a8, fog: 0xe6c39b, glow: 0xffe3b0, ambient: 0xc7a98f, shade: 0x8a5a4a, accent: 0xffb300 } },
+  whiteout: { name: 'Dust Storm', blurb: 'The hillside is coming down. Stay ahead of the landslide.', goal0: 'Outrun the landslide', theme: { skyTint: 0xffc48a, sunColor: 0xffd9a0, zenith: 0x8c6a45, horizon: 0xcfa676, fog: 0xc39b6c, fogDensity: 0.0052, glow: 0xe7c08c, ambient: 0xb99a77, shade: 0x8a6238 } },
   aurora: { name: 'Starlight Pass', blurb: 'Everything you know, top to bottom, against the reigning champion.', theme: { aurora: 0.35, horizon: 0x3b2a66, fog: 0x231c4a, glow: 0xb18cff, ambient: 0x4b4f9c, accent: 0xffc24d } },
   endless: { name: 'Endless Summer', blurb: 'Three hearts, a road with no end, and it keeps getting faster.', theme: { horizon: 0xffc9a0, fog: 0xf2c2a4, ambient: 0xb8a8d8, zenith: 0x3a78c0 } },
 };

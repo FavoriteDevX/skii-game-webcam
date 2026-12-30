@@ -11,8 +11,8 @@ export class Particles {
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.col, 3)); g.setAttribute('data', new THREE.BufferAttribute(this.data, 2));
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { scale: { value: 500 } },
-      vertexShader: 'attribute vec3 color; attribute vec2 data; varying vec3 vC; varying float vA; uniform float scale; void main(){ vC=color; vA=data.y; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=min(data.x*scale/max(.3,-p.z),scale*.5); vA*=smoothstep(.4,2.2,-p.z); gl_Position=projectionMatrix*p; }',
-      fragmentShader: 'varying vec3 vC; varying float vA; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.15,r)*vA; if(a<.01)discard; gl_FragColor=vec4(vC,a); }',
+      vertexShader: 'attribute vec3 color; attribute vec2 data; varying vec3 vC; varying float vA; uniform float scale; void main(){ vC=color; vA=data.y; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=min(data.x*scale/max(.3,-p.z),scale*.5); vA*=smoothstep(1.2,3.6,-p.z); gl_Position=projectionMatrix*p; }',
+      fragmentShader: 'varying vec3 vC; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float r=length(q)*2.; float n=sin(q.x*7.+vC.r*40.+vA*3.)*sin(q.y*9.+vA*4.); float a=smoothstep(1.,.0,r+n*.3)*vA*.6; if(a<.01)discard; gl_FragColor=vec4(vC,a); }',
     }));
     this.points.frustumCulled = false;
   }

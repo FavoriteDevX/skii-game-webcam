@@ -11,6 +11,7 @@ import { Track } from './game/track';
 import { Keyboard } from './motion/keyboard';
 import { Tracker } from './motion/tracker';
 import type { MotionState } from './motion/types';
+import { loadArt } from './render/art';
 import { Stage } from './render/stage';
 import { UI } from './ui/ui';
 
@@ -205,6 +206,8 @@ function frame(now: number) {
 async function boot() {
   const s = params.get('season'); if (s === 'winter' || s === 'summer') save.season = s;
   await Promise.all([document.fonts.load('40px Anton'), document.fonts.load('700 16px "Archivo Variable"')]).catch(() => {});
+  try { await loadArt((f) => ui.loading(`Loading the mountain… ${Math.round(f * 100)}%`)); }
+  catch (e) { ui.loading('The scenery could not be downloaded. Check your connection, then reload the page.'); throw e; }
   applySettings(); backdrop();
   if (demo && LEVELS.some((l) => l.id === demo)) { startRun(demo); }
   else {

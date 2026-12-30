@@ -1,0 +1,6 @@
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; const require=createRequire('/opt/'); let pw; try{pw=require('playwright')}catch{pw=createRequire('/usr/lib/node_modules/')('playwright')}
+const [,,port,name,asset,node,cols,rows,W,H]=process.argv; const root=path.dirname(process.argv[1]);
+const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0])); fs.readFile(f.endsWith('/')?f+'index.html':f,(e,d)=>{ if(e){s.writeHead(404);s.end();return} s.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('/')?'text/html':'application/octet-stream'}); s.end(d)})}).listen(+port);
+const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}); const p=await b.newPage(); p.on('console',m=>console.log(m.text().slice(0,300))); p.setDefaultTimeout(200000);
+await p.goto(`http://localhost:${port}/`); await p.waitForFunction('window.ready'); const r=await p.evaluate(a=>bake(...a),[asset,node==='-'?null:+node,+cols,+rows,+W,+H]);
+['a','n'].forEach((k,i)=>fs.writeFileSync(`${root}/${name}_${k}.png`,Buffer.from(r.out[i].split(',')[1],'base64'))); console.log(name,r.w.toFixed(3),r.h.toFixed(3)); await b.close(); srv.close();
