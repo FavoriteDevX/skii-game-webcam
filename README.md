@@ -8,6 +8,10 @@ A snowboard game you play with your whole body. The webcam tracks you, and the r
 
 ## Play
 
+Play online: **https://favoritedevx.github.io/skii-game-webcam/**
+
+Or run it yourself:
+
 ```bash
 npm install
 npm run dev
@@ -48,6 +52,8 @@ npm run build
 ```
 
 `dist/` is a static site that can live in any folder. Browsers only allow the camera on `https://` or `localhost`. The first visit downloads roughly 25 MB. Playing needs WebGL 2; the game lowers its resolution when the graphics card cannot keep up.
+
+Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/pages.yml`.
 
 `npm test` checks that every run can be finished and that body movements are read correctly. `?demo=pine&season=summer` lets the computer play a run.
 
