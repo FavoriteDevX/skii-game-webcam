@@ -1,0 +1,17 @@
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script><canvas id=c></canvas>
+<script type=module>
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:false,preserveDrawingBuffer:true}); r.outputColorSpace=THREE.LinearSRGBColorSpace; r.setClearColor(0,0);
+window.bake=async(asset,node,cols,rows,W,H)=>{ const g=await new GLTFLoader().loadAsync(`ph/${asset}/m.gltf`); let o=g.scene; if(node!=null) o=g.scene.children[node]; o.position.set(0,0,0); o.updateMatrixWorld(true);
+ const s=new THREE.Scene(); s.add(o); const box=new THREE.Box3().setFromObject(o); const cx=(box.min.x+box.max.x)/2, cz=(box.min.z+box.max.z)/2;
+ let R=0; const v=new THREE.Vector3(); o.traverse(m=>{ if(m.isMesh){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=7){ v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld); R=Math.max(R,Math.hypot(v.x,v.z)); } } });
+ const h=box.max.y-Math.max(box.min.y,-.05), y0=Math.max(box.min.y,-.05); const hw=Math.max(R*1.01,.01);
+ const cam=new THREE.OrthographicCamera(-hw,hw,y0+h*1.01,y0,.01,100); const SS=2; const out=[];
+ for(const pass of ['albedo','normal']){ r.setSize(W*SS,H*SS,false); o.traverse(m=>{ if(m.isMesh){ m.userData.m??=m.material; const M=m.userData.m; const cut=M.transparent||M.alphaTest>0; const mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{t:{value:M.map},n:{value:M.normalMap}},vertexShader:'varying vec2 u; varying vec3 N,P; void main(){u=uv;N=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+   fragmentShader:`uniform sampler2D t,n; varying vec2 u; varying vec3 N,P; void main(){ vec4 c=texture2D(t,u); ${cut?'if(c.a<.4)discard;':''} ${pass=='albedo'?'gl_FragColor=vec4(pow(c.rgb,vec3(1./2.2)),1.);':`vec3 q=normalize(N); vec3 V=normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])); if(dot(q,V)<0.)q=-q; vec3 c2=normalize(P-vec3(0.,${(y0+h*.45).toFixed(3)},0.)); q=normalize(q+c2*.55); vec3 vn=mat3(viewMatrix)*q; gl_FragColor=vec4(vn*.5+.5,1.);`} }`}); m.material=mat; } });
+  const cv=document.createElement('canvas'); cv.width=W*cols; cv.height=H*rows; const x=cv.getContext('2d'); x.imageSmoothingQuality='high';
+  for(let i=0;i<cols*rows;i++){ const a=i/(cols*rows)*Math.PI*2; cam.position.set(Math.sin(a)*50,0,Math.cos(a)*50); cam.lookAt(0,0,0); cam.updateMatrixWorld(); r.render(s,cam); x.drawImage(r.domElement,(i%cols)*W,Math.floor(i/cols)*H,W,H); }
+  out.push(cv.toDataURL('image/png')); }
+ return {out,w:hw*2,h:h*1.01}; };
+window.ready=1;
+</script>
